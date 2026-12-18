@@ -38,6 +38,10 @@ invoked. Desktop runtime behavior on ARM64 is untested.
 
 ## Local verification
 
+- The installed AMD64 0.1.0 package opened its GUI on the reference Pop!_OS
+  desktop. A temporary panel on the same live Wayland session launched all
+  three installed applets alongside the existing desktop. This was a launch
+  check. The two-workspace behavior test used the disposable session.
 - The AMD64 application window and all three bundled applets ran under the
   installed COSMIC compositor in a disposable Xvfb-backed desktop session.
 - Show Desktop minimized and restored two windows, preserved a previously
