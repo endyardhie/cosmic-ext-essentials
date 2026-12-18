@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="case" x2="0.9" y2="1">
+      <stop stop-color="#283059"/>
+      <stop offset="1" stop-color="#15182e"/>
+    </linearGradient>
+    <linearGradient id="tiles" x2="0.85" y2="1">
+      <stop stop-color="#b9b9fe"/>
+      <stop offset="1" stop-color="#857af0"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="9" width="110" height="110" rx="27" fill="url(#case)"/>
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="none" stroke="#535981" stroke-width="2"/>
+  <rect x="26" y="29" width="54" height="42" rx="9" fill="url(#tiles)"/>
+  <rect x="87" y="29" width="15" height="42" rx="6" fill="#81e5cb"/>
+  <rect x="26" y="78" width="76" height="21" rx="7" fill="#46517e"/>
+  <g fill="#c1c7f8">
+    <circle cx="36" cy="89" r="2.5"/>
+    <circle cx="44" cy="89" r="2.5"/>
+    <circle cx="52" cy="89" r="2.5"/>
+  </g>
+  <path d="M53 38c.9 7.4 4.6 11.1 12 12-7.4.9-11.1 4.6-12 12-.9-7.4-4.6-11.1-12-12 7.4-.9 11.1-4.6 12-12Z" fill="#f9f6ff"/>
+</svg>

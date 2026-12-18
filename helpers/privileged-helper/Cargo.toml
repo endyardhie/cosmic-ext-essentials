@@ -1,0 +1,13 @@
+[package]
+name = "cosmic-essentials-greeter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+rustix = { version = "1", features = ["process"] }
+tempfile = "3"
+toml_edit = "0.25"
