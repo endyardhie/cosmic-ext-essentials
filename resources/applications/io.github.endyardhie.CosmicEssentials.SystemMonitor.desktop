@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=System Monitor
+Name[id]=Monitor Sistem
+Comment=Display memory usage and CPU load
+Type=Application
+Exec=cosmic-essentials-panel system
+Icon=io.github.endyardhie.CosmicEssentials.SystemMonitor-symbolic
+Terminal=false
+StartupNotify=true
+Categories=Utility;
+NoDisplay=true
+X-CosmicApplet=true

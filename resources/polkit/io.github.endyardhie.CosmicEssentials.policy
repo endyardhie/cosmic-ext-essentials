@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>COSMIC Essentials</vendor>
+  <vendor_url>https://github.com/endyardhie/cosmic-ext-essentials</vendor_url>
+  <action id="io.github.endyardhie.CosmicEssentials.autologin">
+    <description>Change COSMIC Greeter automatic login</description>
+    <description xml:lang="id">Ubah masuk otomatis COSMIC Greeter</description>
+    <message>Administrator authentication is required to change automatic login</message>
+    <message xml:lang="id">Autentikasi administrator diperlukan untuk mengubah masuk otomatis</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/cosmic-ext-essentials/cosmic-essentials-greeter</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.endyardhie.CosmicEssentials</id>
+  <name>COSMIC Essentials</name>
+  <summary>Independent desktop enhancements for COSMIC</summary>
+  <summary xml:lang="id">Peningkatan desktop independen untuk COSMIC</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.endyardhie">
+    <name>Endy Ardhie</name>
+  </developer>
+  <description>
+    <p>Manage desktop shortcuts, panel layouts, hardware capabilities, backups, and bundled COSMIC applets from one native settings application.</p>
+  </description>
+  <launchable type="desktop-id">io.github.endyardhie.CosmicEssentials.desktop</launchable>
+  <url type="homepage">https://github.com/endyardhie/cosmic-ext-essentials</url>
+  <url type="bugtracker">https://github.com/endyardhie/cosmic-ext-essentials/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=COSMIC Essentials
+Comment=Manage desktop enhancements for COSMIC
+Comment[id]=Kelola peningkatan desktop untuk COSMIC
+Type=Application
+Exec=cosmic-ext-essentials
+Icon=io.github.endyardhie.CosmicEssentials
+Terminal=false
+StartupNotify=true
+Categories=Settings;DesktopSettings;
+Keywords=COSMIC;Desktop;Panel;Dock;Backup;

@@ -1,0 +1,14 @@
+Source: cosmic-ext-essentials
+Section: utils
+Priority: optional
+Maintainer: Endy Ardhie <endyardhie@users.noreply.github.com>
+Standards-Version: 4.7.0
+Homepage: https://github.com/endyardhie/cosmic-ext-essentials
+
+Package: cosmic-ext-essentials
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, xdg-user-dirs, libglib2.0-bin, libwayland-client0
+Recommends: cosmic-settings, cosmic-panel, pkexec
+Description: independent desktop enhancements for COSMIC
+ Native settings application and panel applets for desktop shortcuts,
+ Show Desktop, network throughput, hardware settings, backup and restore.

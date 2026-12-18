@@ -1,0 +1,7 @@
+[Unit]
+Description=Check COSMIC Essentials for stable updates
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cosmic-ext-essentials --check-updates
+NoNewPrivileges=yes

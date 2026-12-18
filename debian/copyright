@@ -1,0 +1,22 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: COSMIC Essentials
+Source: https://github.com/endyardhie/cosmic-ext-essentials
+
+Files: *
+Copyright: 2026 Endy Ardhie
+License: GPL-3.0-or-later
+
+Files: resources/metainfo/*
+Copyright: 2026 Endy Ardhie
+License: CC0-1.0
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ On Debian systems, see /usr/share/common-licenses/GPL-3.
+
+License: CC0-1.0
+ See https://creativecommons.org/publicdomain/zero/1.0/legalcode.

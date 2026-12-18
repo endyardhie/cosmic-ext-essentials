@@ -1,0 +1,51 @@
+name: Draft release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vMAJOR.MINOR.PATCH) at the selected revision
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+  draft:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deb-*
+          merge-multiple: true
+          path: dist
+      - name: Verify version and generate checksums
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" == "$GITHUB_SHA" ]]
+          cd dist
+          deb_version="${RELEASE_TAG#v}"
+          test -f "cosmic-ext-essentials_${deb_version}_amd64.deb"
+          test -f "cosmic-ext-essentials_${deb_version}_arm64.deb"
+          sha256sum ./*.deb | sed 's@  ./@  @' > SHA256SUMS
+      - name: Bundle corresponding source
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          rustup show active-toolchain
+          scripts/package-source.sh "$RELEASE_TAG"
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: gh release create "$RELEASE_TAG" dist/*.deb dist/*-source.tar.gz dist/SHA256SUMS --draft --verify-tag --generate-notes

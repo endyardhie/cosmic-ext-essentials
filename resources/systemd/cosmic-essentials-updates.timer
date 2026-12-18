@@ -1,0 +1,10 @@
+[Unit]
+Description=Check COSMIC Essentials once a day
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
