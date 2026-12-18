@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 022
 cd "$(dirname "$0")/.."
 
 profile=${1:-release}

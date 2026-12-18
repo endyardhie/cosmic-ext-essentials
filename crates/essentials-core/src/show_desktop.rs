@@ -21,7 +21,7 @@ use cosmic_client_toolkit::{
 use std::{
     collections::BTreeSet,
     env, fs,
-    os::unix::fs::MetadataExt,
+    os::unix::{fs::MetadataExt, net::UnixStream},
     path::PathBuf,
     time::{Duration, Instant},
 };
@@ -39,7 +39,8 @@ pub fn toggle() -> crate::Result<Outcome> {
     let runtime =
         PathBuf::from(env::var_os("XDG_RUNTIME_DIR").ok_or("No Wayland runtime directory")?);
     let display = env::var_os("WAYLAND_DISPLAY").ok_or("No Wayland display")?;
-    let socket = fs::metadata(runtime.join(display))?;
+    let display_path = runtime.join(display);
+    let socket = fs::metadata(&display_path)?;
     let dir = runtime.join(crate::APP_ID);
     fs::create_dir_all(&dir)?;
     let stem = format!(
@@ -62,7 +63,8 @@ pub fn toggle() -> crate::Result<Outcome> {
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => BTreeSet::new(),
         Err(err) => return Err(err.into()),
     };
-    let conn = Connection::connect_to_env()?;
+    // The panel's WAYLAND_SOCKET is for the applet surface, not window management.
+    let conn = Connection::from_socket(UnixStream::connect(display_path)?)?;
     let (globals, mut queue) = registry_queue_init(&conn)?;
     let qh = queue.handle();
     let registry = RegistryState::new(&globals);

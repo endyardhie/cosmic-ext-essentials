@@ -10,3 +10,4 @@ StartupNotify=true
 Categories=Utility;
 NoDisplay=true
 X-CosmicApplet=true
+X-HostWaylandDisplay=true

@@ -11,7 +11,8 @@ kernel did not expose a standard keyboard backlight, charge threshold, or
 illuminance sensor on this device.
 
 Ubuntu and Debian with equivalent COSMIC components are target distributions.
-The ARM64 workflow compiles and runs automated checks on the ARM64 runner when
+The locally tested AMD64 package uses Pop!_OS 26.04 system libraries. The hosted
+AMD64 job builds against Ubuntu 24.04. The ARM64 workflow compiles and runs automated checks on the ARM64 runner when
 invoked. Desktop runtime behavior on ARM64 is untested.
 
 ## Feature matrix
@@ -40,7 +41,8 @@ invoked. Desktop runtime behavior on ARM64 is untested.
 - The AMD64 application window and all three bundled applets ran under the
   installed COSMIC compositor in a disposable Xvfb-backed desktop session.
 - Show Desktop minimized and restored two windows, preserved a previously
-  minimized window, and kept windows on a second workspace unchanged.
+  minimized window, and kept windows on a second workspace unchanged. Two
+  clicks on the real panel button also minimized and restored a test window.
 - The automated suite exercised backup previews, stale preview rejection,
   symlink rejection, layout preservation, shortcut collisions, network counter
   resets, release checksums and the greeter configuration editor.
@@ -49,6 +51,20 @@ invoked. Desktop runtime behavior on ARM64 is untested.
   that test.
 - GitHub reported no published stable release on the local check. Downloading
   and installing a published update remains unverified end to end.
+
+## Startup and memory
+
+The optimized AMD64 build committed its first Wayland window buffer in a median
+of 410 ms and used 36.2 MiB median resident memory four seconds later. Across
+three launches, first-buffer times ranged from 389 to 429 ms and resident memory
+from 36.1 to 36.5 MiB. The reference laptop ran a disposable Xvfb-backed COSMIC
+session with Wayland tracing.
+
+On the reference laptop, the unoptimized development build took a median of
+1,985 ms to commit its first Wayland buffer and used 64.5 MiB median resident
+memory four seconds later. Across three launches the ranges were 1,606–2,565 ms
+and 64.0–64.8 MiB. This measurement used the disposable Xvfb-backed COSMIC
+session with Wayland tracing and a release build compiling in parallel.
 
 ## Upstream and community research
 
