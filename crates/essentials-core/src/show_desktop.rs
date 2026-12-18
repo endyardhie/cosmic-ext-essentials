@@ -18,7 +18,13 @@ use cosmic_client_toolkit::{
     },
     workspace::{WorkspaceHandler, WorkspaceState},
 };
-use std::{collections::BTreeSet, env, fs, os::unix::fs::MetadataExt, path::PathBuf};
+use std::{
+    collections::BTreeSet,
+    env, fs,
+    os::unix::fs::MetadataExt,
+    path::PathBuf,
+    time::{Duration, Instant},
+};
 use wayland_client::{
     Connection, Proxy, QueueHandle, WEnum, globals::registry_queue_init, protocol::wl_output,
 };
@@ -77,10 +83,21 @@ pub fn toggle() -> crate::Result<Outcome> {
         info,
         registry,
         minimize: false,
+        info_ready: false,
     };
-    // Some toplevel metadata arrives in response to requests from the first dispatch.
-    for _ in 0..3 {
+    queue.roundtrip(&mut client)?;
+    // COSMIC publishes initial window state on a later event-loop iteration.
+    let deadline = Instant::now() + Duration::from_millis(320);
+    while Instant::now() < deadline {
         queue.roundtrip(&mut client)?;
+        let active_workspace = client
+            .workspaces
+            .workspaces()
+            .any(|workspace| workspace.state.contains(WorkspaceFlags::Active));
+        if client.info_ready && active_workspace {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(8));
     }
     if !client.minimize {
         return Err("The compositor does not advertise window minimization".into());
@@ -175,6 +192,7 @@ struct Client {
     manager: ToplevelManagerState,
     info: ToplevelInfoState,
     minimize: bool,
+    info_ready: bool,
 }
 
 impl ProvidesRegistryState for Client {
@@ -203,6 +221,9 @@ impl WorkspaceHandler for Client {
 impl ToplevelInfoHandler for Client {
     fn toplevel_info_state(&mut self) -> &mut ToplevelInfoState {
         &mut self.info
+    }
+    fn info_done(&mut self, _: &Connection, _: &QueueHandle<Self>) {
+        self.info_ready = true;
     }
     fn new_toplevel(
         &mut self,

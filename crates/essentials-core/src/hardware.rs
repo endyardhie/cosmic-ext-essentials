@@ -48,6 +48,10 @@ pub struct Hardware {
     pub batteries: Vec<Battery>,
     pub sensors: Vec<(String, String)>,
     pub ambient_light: bool,
+    pub load: Option<String>,
+    pub memory: Option<(u64, u64)>,
+    pub disks: Vec<(String, u64, u64)>,
+    pub gpu: Vec<(String, u64)>,
 }
 
 #[derive(Clone, Debug)]
@@ -128,6 +132,10 @@ impl Hardware {
             batteries,
             sensors,
             ambient_light,
+            load: load_average(),
+            memory: memory(),
+            disks: disk_totals(),
+            gpu: gpu_utilization(),
         }
     }
 }

@@ -95,8 +95,8 @@ impl Page {
         match self {
             Self::Overview => "view-grid-symbolic",
             Self::Desktop => "user-desktop-symbolic",
-            Self::Panel => "dock-bottom-symbolic",
-            Self::Appearance => "preferences-desktop-theme-symbolic",
+            Self::Panel => "preferences-panel-symbolic",
+            Self::Appearance => "preferences-desktop-wallpaper-symbolic",
             Self::Hardware => "computer-symbolic",
             Self::System => "applications-system-symbolic",
             Self::Applets => "application-x-addon-symbolic",
@@ -194,6 +194,8 @@ pub struct Detected {
     pub shortcuts: Vec<(PathBuf, Shortcut)>,
     pub auto_login: Option<bool>,
     pub scheduled_checks: Option<bool>,
+    pub network_interfaces: Vec<String>,
+    pub show_battery_percentage: bool,
 }
 
 pub struct Essentials {
@@ -761,6 +763,9 @@ fn load() -> Task<cosmic::Action<Message>> {
             shortcuts,
             auto_login: login_state(),
             scheduled_checks: scheduled_checks(),
+            network_interfaces: essentials_core::network::interfaces().into_keys().collect(),
+            show_battery_percentage: backup::effective(backup::BATTERY, "show_percentage")
+                .unwrap_or(false),
         }))
     });
     detect.chain(cosmic::task::future(async {

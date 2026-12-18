@@ -6,13 +6,7 @@ use cosmic::{
     iced::{Alignment, Length},
     widget::{self, icon, settings},
 };
-use essentials_core::{
-    REPOSITORY,
-    backup::{self, Preset},
-    desktop::Kind,
-    hardware,
-    network::{self, Unit},
-};
+use essentials_core::{REPOSITORY, backup::Preset, desktop::Kind, network::Unit};
 use std::borrow::Cow;
 
 const LOGO: &[u8] = include_bytes!("../resources/icons/io.github.endyardhie.CosmicEssentials.svg");
@@ -94,7 +88,7 @@ fn overview(state: &Detected) -> Element<'_, Message> {
         ))
         .add(module(
             tr("Network speed", "Kecepatan jaringan"),
-            !network::interfaces().is_empty(),
+            !state.network_interfaces.is_empty(),
             Page::Panel,
         ))
         .add(control(
@@ -349,7 +343,7 @@ fn panel<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> {
             "dock-applet",
         ));
     if state.platform.battery_percentage && !state.hardware.batteries.is_empty() {
-        let enabled = backup::effective(backup::BATTERY, "show_percentage").unwrap_or(false);
+        let enabled = state.show_battery_percentage;
         native_settings = native_settings.add(
             settings::item::builder(tr("Battery percentage", "Persentase baterai"))
                 .description(native_status())
@@ -413,10 +407,7 @@ fn panel<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> {
                 ))
                 .add(info(
                     tr("Detected interfaces", "Antarmuka terdeteksi"),
-                    network::interfaces()
-                        .into_keys()
-                        .collect::<Vec<_>>()
-                        .join(", "),
+                    state.network_interfaces.join(", "),
                 ))
                 .add(field(
                     tr(
@@ -590,11 +581,13 @@ fn system<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> 
         .title(tr("Resource snapshot", "Ringkasan sumber daya"))
         .add(info(
             tr("CPU load average", "Rata-rata beban CPU"),
-            hardware::load_average().unwrap_or_default(),
+            state.hardware.load.as_deref().unwrap_or("—"),
         ))
         .add(info(
             tr("Memory", "Memori"),
-            hardware::memory()
+            state
+                .hardware
+                .memory
                 .map(|(used, total)| {
                     format!(
                         "{:.1} / {:.1} GiB",
@@ -605,27 +598,25 @@ fn system<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> 
                 .unwrap_or_default(),
         ))
         .extend(
-            hardware::gpu_utilization()
-                .into_iter()
+            state
+                .hardware
+                .gpu
+                .iter()
                 .map(|(name, value)| info(name, format!("{value}%"))),
         )
-        .extend(
-            hardware::disk_totals()
-                .into_iter()
-                .map(|(name, read, written)| {
-                    let gib = 1024.0 * 1024.0 * 1024.0;
-                    info(
-                        name,
-                        format!(
-                            "{} {:.1} GiB · {} {:.1} GiB",
-                            tr("Read since boot", "Baca sejak boot"),
-                            read as f64 / gib,
-                            tr("Written since boot", "Tulis sejak boot"),
-                            written as f64 / gib
-                        ),
-                    )
-                }),
-        )
+        .extend(state.hardware.disks.iter().map(|(name, read, written)| {
+            let gib = 1024.0 * 1024.0 * 1024.0;
+            info(
+                name,
+                format!(
+                    "{} {:.1} GiB · {} {:.1} GiB",
+                    tr("Read since boot", "Baca sejak boot"),
+                    *read as f64 / gib,
+                    tr("Written since boot", "Tulis sejak boot"),
+                    *written as f64 / gib
+                ),
+            )
+        }))
         .add(control(
             tr("System Monitor applet", "Aplet Monitor Sistem"),
             "",
