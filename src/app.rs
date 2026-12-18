@@ -2,7 +2,10 @@
 
 use cosmic::{
     Core,
-    iced::{Length, Subscription},
+    iced::{
+        Length, Subscription,
+        widget::scrollable::{RelativeOffset, snap_to},
+    },
     prelude::*,
     widget::{self, icon, nav_bar, settings},
 };
@@ -15,7 +18,15 @@ use essentials_core::{
     platform::Platform,
     show_desktop, updates,
 };
-use std::{collections::BTreeSet, path::PathBuf, process::Command, sync::OnceLock, time::Duration};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::PathBuf,
+    process::Command,
+    sync::OnceLock,
+    time::Duration,
+};
+
+const SETTINGS_SCROLL: &str = "essentials-settings";
 
 pub fn tr(en: &'static str, id: &'static str) -> &'static str {
     static INDONESIAN: OnceLock<bool> = OnceLock::new();
@@ -91,7 +102,7 @@ impl Page {
         }
     }
 
-    fn icon(self) -> &'static str {
+    pub fn icon(self) -> &'static str {
         match self {
             Self::Overview => "view-grid-symbolic",
             Self::Desktop => "user-desktop-symbolic",
@@ -189,13 +200,31 @@ pub struct Detected {
     pub platform: Platform,
     pub hardware: Hardware,
     pub entries: Vec<Entry>,
-    pub active: BTreeSet<String>,
+    pub panel_applets: BTreeMap<String, BTreeSet<String>>,
     pub shortcut_dir: Option<PathBuf>,
     pub shortcuts: Vec<(PathBuf, Shortcut)>,
     pub auto_login: Option<bool>,
     pub scheduled_checks: Option<bool>,
     pub network_interfaces: Vec<String>,
     pub show_battery_percentage: bool,
+}
+
+impl Detected {
+    pub fn applet_enabled(&self, id: &str) -> bool {
+        self.panel_applets
+            .values()
+            .any(|applets| applets.contains(id))
+    }
+
+    pub fn can_toggle_applet(&self, id: &str) -> bool {
+        if self.applet_enabled(id) {
+            self.panel_applets.iter().all(|(panel, applets)| {
+                matches!(panel.as_str(), "Panel" | "Dock") || !applets.contains(id)
+            })
+        } else {
+            self.panel_applets.contains_key("Panel")
+        }
+    }
 }
 
 pub struct Essentials {
@@ -303,7 +332,10 @@ impl cosmic::Application for Essentials {
         let mut content = widget::Column::new()
             .spacing(20)
             .width(Length::Fill)
-            .push(widget::text::title1(self.page.label()));
+            .push_maybe(
+                (self.page != Page::Overview || !self.search.is_empty())
+                    .then(|| widget::text::title1(self.page.label())),
+            );
         if !self.status.is_empty() {
             content = content.push(settings::section().add(info(&self.status, "")));
         }
@@ -353,6 +385,7 @@ impl cosmic::Application for Essentials {
                 .width(Length::Fill)
                 .align_x(cosmic::iced::alignment::Horizontal::Center),
         )
+        .id(SETTINGS_SCROLL)
         .height(Length::Fill)
         .into()
     }
@@ -398,6 +431,10 @@ impl Essentials {
         }
         self.search.clear();
         self.filter.clear();
+    }
+
+    pub fn compact_layout(&self) -> bool {
+        self.core.is_condensed()
     }
 
     pub fn confirm_row(&self, apply: Message, label: &'static str) -> Element<'_, Message> {
@@ -462,7 +499,16 @@ impl Essentials {
                 self.status = status;
                 self.busy = false;
             }
-            Message::Applet(id, enable) => self.preview(store()?.preview_applet(&id, enable)?),
+            Message::Applet(id, enable) => {
+                self.preview(store()?.preview_applet(&id, enable)?);
+                return Ok(snap_to(
+                    widget::Id::new(SETTINGS_SCROLL),
+                    RelativeOffset {
+                        x: None,
+                        y: Some(0.0),
+                    },
+                ));
+            }
             Message::Battery(enabled) => self.preview(vec![store()?.change(
                 &format!("{}/show_percentage", backup::BATTERY),
                 Some(enabled.to_string()),
@@ -757,7 +803,7 @@ fn load() -> Task<cosmic::Action<Message>> {
         Message::Detected(Box::new(Detected {
             platform: Platform::detect(),
             hardware: Hardware::detect(),
-            active: desktop::active_applets(),
+            panel_applets: desktop::panel_applets(),
             entries: desktop::entries(),
             shortcut_dir,
             shortcuts,

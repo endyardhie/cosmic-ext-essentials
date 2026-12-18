@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Redesigned the Overview with six category cards and native COSMIC styling.
+- Added on/off switches with a preview for the bundled panel applets.
+- Fixed clipped Network Speed readings on horizontal panels. Vertical panels
+  use a compact icon with detailed rates in the popup.
+
 ## 0.1.0
 
 - Added the native COSMIC settings application in English and Bahasa Indonesia.

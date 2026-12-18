@@ -3,7 +3,7 @@
 use crate::{APP_ID, Result};
 use freedesktop_desktop_entry::{DesktopEntry, Iter, default_paths, get_languages_from_env};
 use std::{
-    collections::{BTreeSet, HashSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     env, fs,
     io::Write,
     os::unix::fs::PermissionsExt,
@@ -293,7 +293,7 @@ pub fn open_shortcut(kind: &str, encoded: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn active_applets() -> BTreeSet<String> {
+pub fn panel_applets() -> BTreeMap<String, BTreeSet<String>> {
     use crate::backup::{PANEL, effective};
     effective::<Vec<String>>(PANEL, "entries")
         .unwrap_or_default()
@@ -301,9 +301,9 @@ pub fn active_applets() -> BTreeSet<String> {
         .filter(|entry| {
             entry
                 .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
         })
-        .flat_map(|entry| {
+        .map(|entry| {
             let namespace = format!("{PANEL}.{entry}");
             let center = effective::<Option<Vec<String>>>(&namespace, "plugins_center")
                 .flatten()
@@ -312,7 +312,7 @@ pub fn active_applets() -> BTreeSet<String> {
                 effective::<Option<(Vec<String>, Vec<String>)>>(&namespace, "plugins_wings")
                     .flatten()
                     .unwrap_or_default();
-            center.into_iter().chain(left).chain(right)
+            (entry, center.into_iter().chain(left).chain(right).collect())
         })
         .collect()
 }

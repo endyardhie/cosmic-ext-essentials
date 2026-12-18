@@ -976,7 +976,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-essentials-greeter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rustix 1.1.6",
  "tempfile",
@@ -985,7 +985,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-essentials"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "essentials-core",
  "jiff 1.1.1",
@@ -1546,7 +1546,7 @@ dependencies = [
 
 [[package]]
 name = "essentials-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cosmic-client-toolkit",
  "cosmic-config 1.0.0 (git+https://github.com/pop-os/libcosmic.git?rev=b126d48f19c658ee51058606ef1d65f783c9e74d)",

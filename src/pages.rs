@@ -9,6 +9,10 @@ use cosmic::{
 use essentials_core::{REPOSITORY, backup::Preset, desktop::Kind, network::Unit};
 use std::borrow::Cow;
 
+const SHOW_DESKTOP: &str = "io.github.endyardhie.CosmicEssentials.ShowDesktop";
+const SYSTEM_MONITOR: &str = "io.github.endyardhie.CosmicEssentials.SystemMonitor";
+const NETWORK_SPEED: &str = "io.github.endyardhie.CosmicEssentials.NetworkSpeed";
+
 const LOGO: &[u8] = include_bytes!("../resources/icons/io.github.endyardhie.CosmicEssentials.svg");
 
 pub fn view(app: &Essentials) -> Element<'_, Message> {
@@ -21,6 +25,9 @@ pub fn view(app: &Essentials) -> Element<'_, Message> {
     if app.page == Page::About {
         return about();
     }
+    if app.page == Page::Overview {
+        return overview(app);
+    }
     let Some(state) = app.detected.as_deref() else {
         return widget::text(tr(
             "Detecting COSMIC and hardware capabilities…",
@@ -29,18 +36,122 @@ pub fn view(app: &Essentials) -> Element<'_, Message> {
         .into();
     };
     match app.page {
-        Page::Overview => overview(state),
         Page::Desktop => desktop(app, state),
         Page::Panel => panel(app, state),
         Page::Appearance => appearance(state),
         Page::Hardware => hardware_page(app, state),
         Page::System => system(app, state),
         Page::Applets => applets(app, state),
-        Page::Backup | Page::Updates | Page::About => unreachable!(),
+        Page::Overview | Page::Backup | Page::Updates | Page::About => unreachable!(),
     }
 }
 
-fn overview(state: &Detected) -> Element<'_, Message> {
+fn overview(app: &Essentials) -> Element<'_, Message> {
+    let categories = [
+        (
+            Page::Desktop,
+            tr(
+                "Shortcuts, Show Desktop and workspaces",
+                "Pintasan, tampilkan desktop, dan ruang kerja",
+            ),
+        ),
+        (
+            Page::Panel,
+            tr(
+                "Applets, network speed and battery",
+                "Aplet, kecepatan jaringan, dan baterai",
+            ),
+        ),
+        (
+            Page::Appearance,
+            tr("Night Light and themes", "Cahaya malam dan tema"),
+        ),
+        (
+            Page::Hardware,
+            tr(
+                "Brightness, keyboard and sensors",
+                "Kecerahan, keyboard, dan sensor",
+            ),
+        ),
+        (
+            Page::System,
+            tr(
+                "Startup, sign-in and monitoring",
+                "Aplikasi awal, masuk, dan pemantauan",
+            ),
+        ),
+        (
+            Page::Backup,
+            tr(
+                "Export and restore settings",
+                "Ekspor dan pulihkan pengaturan",
+            ),
+        ),
+    ];
+    let header = widget::Row::new()
+        .spacing(16)
+        .align_y(Alignment::Center)
+        .push(icon::icon(icon::from_svg_bytes(LOGO)).size(56))
+        .push(
+            widget::Column::new()
+                .spacing(4)
+                .push(widget::text::title1("COSMIC Essentials"))
+                .push(widget::text::body(tr(
+                    "Desktop customization and utilities",
+                    "Penyesuaian desktop dan utilitas",
+                ))),
+        );
+    let card = |(page, description): (Page, &'static str)| {
+        let label = if page == Page::Backup {
+            tr("Backup", "Cadangan")
+        } else {
+            page.label()
+        };
+        let heading = widget::Row::new()
+            .spacing(8)
+            .align_y(Alignment::Center)
+            .push(icon::from_name(page.icon()).symbolic(true).size(21).icon())
+            .push(widget::text::title4(label));
+        let button = widget::button::custom(
+            widget::Column::new()
+                .spacing(8)
+                .push(heading)
+                .push(widget::text::body(description)),
+        )
+        .padding(14)
+        .height(Length::Fixed(98.0))
+        .width(Length::Fill)
+        .class(cosmic::theme::Button::ListItem(
+            cosmic::theme::active().cosmic().corner_radii.radius_s,
+        ))
+        .name(label)
+        .on_press(Message::Page(page));
+        widget::container(button)
+            .width(Length::Fill)
+            .class(cosmic::theme::Container::Card)
+    };
+    let mut cards = widget::Column::new().spacing(10);
+    for [first, second] in categories.chunks_exact(2).map(|pair| [pair[0], pair[1]]) {
+        cards = if app.compact_layout() {
+            cards.push(card(first)).push(card(second))
+        } else {
+            cards.push(
+                widget::Row::new()
+                    .spacing(12)
+                    .push(card(first))
+                    .push(card(second)),
+            )
+        };
+    }
+    let mut content = widget::Column::new().spacing(20).push(header).push(cards);
+    let Some(state) = app.detected.as_deref() else {
+        return content
+            .push(widget::text::body(tr(
+                "Detecting this device…",
+                "Mendeteksi perangkat ini…",
+            )))
+            .into();
+    };
     let system = settings::section()
         .title(tr("This device", "Perangkat ini"))
         .add(info(
@@ -146,12 +257,8 @@ fn overview(state: &Detected) -> Element<'_, Message> {
             tr("Refresh", "Segarkan"),
             Some(Message::Refresh),
         ));
-    widget::Column::new()
-        .spacing(20)
-        .push(system)
-        .push(modules)
-        .push(interfaces)
-        .into()
+    content = content.push(system).push(modules).push(interfaces);
+    content.into()
 }
 
 fn desktop<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> {
@@ -172,7 +279,7 @@ fn desktop<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message>
                 "Minimize or restore windows on the active workspace.",
                 "Minimalkan atau pulihkan jendela di ruang kerja aktif.",
             ),
-            tr("Toggle", "Alihkan"),
+            tr("Run", "Jalankan"),
             (!app.busy).then_some(Message::ShowDesktop),
         )
     } else {
@@ -184,8 +291,21 @@ fn desktop<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message>
             ),
         )
     };
-    let mut workspace = settings::section()
-        .title(tr("Windows & workspaces", "Jendela & ruang kerja"))
+    let mut workspace =
+        settings::section().title(tr("Windows & workspaces", "Jendela & ruang kerja"));
+    if native_show.is_none() {
+        workspace = workspace.add(applet_setting(
+            state,
+            SHOW_DESKTOP,
+            tr("Show Desktop applet", "Aplet Tampilkan Desktop"),
+            tr(
+                "Keep a Show Desktop button on the panel.",
+                "Tampilkan tombol desktop di panel.",
+            ),
+            state.platform.show_desktop(),
+        ));
+    }
+    workspace = workspace
         .add(show)
         .add(native(
             state,
@@ -393,39 +513,47 @@ fn panel<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> {
             app.network.unit == Unit::Bits,
             Message::Unit(Unit::Bits),
         ));
-    section
-        .push(
-            settings::section()
-                .title(tr("Network Speed applet", "Aplet Kecepatan Jaringan"))
-                .add(field(
-                    tr(
-                        "Network interface (blank for automatic)",
-                        "Antarmuka jaringan (kosong untuk otomatis)",
-                    ),
-                    &app.network.interface,
-                    Message::Interface,
-                ))
-                .add(info(
-                    tr("Detected interfaces", "Antarmuka terdeteksi"),
-                    state.network_interfaces.join(", "),
-                ))
-                .add(field(
-                    tr(
-                        "Refresh interval in seconds",
-                        "Interval penyegaran dalam detik",
-                    ),
-                    &app.interval,
-                    Message::Interval,
-                ))
-                .add(settings::item::builder(tr("Units", "Satuan")).control(units))
-                .add(
-                    widget::button::suggested(tr(
-                        "Review network settings",
-                        "Tinjau pengaturan jaringan",
-                    ))
-                    .on_press(Message::SaveNetwork),
-                ),
-        )
+    let network_settings = settings::section()
+        .title(tr("Network Speed", "Kecepatan Jaringan"))
+        .add(applet_setting(
+            state,
+            NETWORK_SPEED,
+            tr("Network Speed applet", "Aplet Kecepatan Jaringan"),
+            tr(
+                "Show upload and download speed on the panel.",
+                "Tampilkan kecepatan unggah dan unduh di panel.",
+            ),
+            true,
+        ))
+        .add(field(
+            tr(
+                "Network interface (blank for automatic)",
+                "Antarmuka jaringan (kosong untuk otomatis)",
+            ),
+            &app.network.interface,
+            Message::Interface,
+        ))
+        .add(info(
+            tr("Detected interfaces", "Antarmuka terdeteksi"),
+            state.network_interfaces.join(", "),
+        ))
+        .add(field(
+            tr(
+                "Refresh interval in seconds",
+                "Interval penyegaran dalam detik",
+            ),
+            &app.interval,
+            Message::Interval,
+        ))
+        .add(settings::item::builder(tr("Units", "Satuan")).control(units))
+        .add(
+            widget::button::suggested(tr("Review network settings", "Tinjau pengaturan jaringan"))
+                .on_press(Message::SaveNetwork),
+        );
+    widget::Column::new()
+        .spacing(20)
+        .push(network_settings)
+        .push(section)
         .into()
 }
 
@@ -697,9 +825,38 @@ fn auto_login<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Messa
     row.into()
 }
 
+fn applet_setting<'a>(
+    state: &Detected,
+    id: &'static str,
+    name: &'static str,
+    description: &'static str,
+    supported: bool,
+) -> Element<'a, Message> {
+    let enabled = state.applet_enabled(id);
+    let installed = state
+        .entries
+        .iter()
+        .any(|entry| entry.applet && entry.id == id);
+    if installed && (supported || enabled) && state.can_toggle_applet(id) {
+        settings::item::builder(name)
+            .description(description)
+            .control(
+                widget::toggler(enabled)
+                    .on_toggle(move |enable| Message::Applet(id.into(), enable)),
+            )
+            .into()
+    } else if installed && supported {
+        native(state, name, "panel-applet")
+    } else {
+        info(
+            name,
+            tr("Unavailable in this session", "Tidak tersedia di sesi ini"),
+        )
+    }
+}
+
 fn applets<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message> {
     let filter = app.filter.to_lowercase();
-    let active = &state.active;
     let items = state
         .entries
         .iter()
@@ -716,7 +873,7 @@ fn applets<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message>
             } else {
                 tr("External", "Eksternal")
             };
-            let enabled = active.contains(&entry.id);
+            let enabled = state.applet_enabled(&entry.id);
             let status = if enabled {
                 tr("Enabled", "Aktif")
             } else {
@@ -734,20 +891,20 @@ fn applets<'a>(app: &'a Essentials, state: &'a Detected) -> Element<'a, Message>
             } else {
                 true
             };
-            if entry.id.starts_with(essentials_core::APP_ID)
-                && (supported || enabled)
-                && settings_message(state, "panel").is_some()
+            if matches!(
+                entry.id.as_str(),
+                SHOW_DESKTOP | NETWORK_SPEED | SYSTEM_MONITOR
+            ) && (supported || enabled)
+                && state.can_toggle_applet(&entry.id)
             {
+                let id = entry.id.clone();
                 row.control(
-                    widget::button::standard(if enabled {
-                        tr("Disable", "Nonaktifkan")
-                    } else {
-                        tr("Enable on panel", "Aktifkan di panel")
-                    })
-                    .on_press(Message::Applet(entry.id.clone(), !enabled)),
+                    widget::toggler(enabled)
+                        .on_toggle(move |enable| Message::Applet(id.clone(), enable)),
                 )
+                .into()
             } else {
-                row.control(widget::Space::new())
+                Element::from(row.control(widget::Space::new()))
             }
         });
     let known = settings::section()

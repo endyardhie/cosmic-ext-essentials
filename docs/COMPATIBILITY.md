@@ -24,7 +24,7 @@ invoked. Desktop runtime behavior on ARM64 is untested.
 | Desktop shortcuts | Search XDG apps and Flatpak exports. Create and edit application, file, folder and HTTP(S) shortcuts. | AppImages appear if registered by a desktop entry. Icon placement and sizing depend on the installed desktop provider. |
 | Hot corner, workspaces and shortcuts | Opens the relevant native COSMIC Settings page when advertised. | Uses upstream options. Add Super+D as a custom shortcut if desired. |
 | Panel and dock | Native settings links for arrangement, sizes, positioning, opacity and dock visibility. Three previewable presets preserve applet lists and additional panels. | Presets target the standard Panel and Dock configuration. Colored tray icons need an upstream setting. |
-| Network Speed | Native applet with 1–60 second refresh, active default route or a selected interface, and byte or bit units. | Limited to interfaces visible in Linux network counters. |
+| Network Speed | Native applet with 1–60 second refresh, active default route or a selected interface, and byte or bit units. Horizontal panels show both rates on one line. | Vertical or space-constrained panels use an icon that opens the detailed rates. Limited to interfaces visible in Linux network counters. |
 | Battery | Detects and configures the supported native percentage display. Reads charge, health and threshold from standard power supply attributes where exposed. | Charge threshold is read-only. |
 | Appearance | Hooks into the native COSMIC settings for theme, font, icons, accent, panel opacity and available accessibility settings. | Compositor animation and motion controls depend on upstream. |
 | Night Light | Prefers an advertised native settings entry. Recognizes the installed COSMIC Night Light settings launcher. | Essentials does not implement a gamma fallback. Community Night Light compatibility remains with that project. |
@@ -44,6 +44,9 @@ invoked. Desktop runtime behavior on ARM64 is untested.
   check. The two-workspace behavior test used the disposable session.
 - The AMD64 application window and all three bundled applets ran under the
   installed COSMIC compositor in a disposable Xvfb-backed desktop session.
+- The redesigned Overview and applet switches rendered in an isolated COSMIC
+  session. Network Speed displayed both rates on an extra-small horizontal
+  panel and used its icon on an extra-small vertical panel.
 - Show Desktop minimized and restored two windows, preserved a previously
   minimized window, and kept windows on a second workspace unchanged. Two
   clicks on the real panel button also minimized and restored a test window.
@@ -53,8 +56,9 @@ invoked. Desktop runtime behavior on ARM64 is untested.
 - The AMD64 DEB install and removal smoke test uses fakeroot and a disposable
   dpkg database. The host package database and user configuration are outside
   that test.
-- GitHub reported no published stable release on the local check. Downloading
-  and installing a published update remains unverified end to end.
+- Release assets are published on GitHub. The in-app update checker verifies the
+  downloaded DEB against the release checksum. Installing a published update
+  through that workflow remains unverified end to end.
 
 ## Startup and memory
 

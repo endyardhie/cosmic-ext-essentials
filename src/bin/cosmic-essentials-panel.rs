@@ -2,7 +2,7 @@
 
 use cosmic::{
     Core,
-    iced::{Subscription, window},
+    iced::{Font, Subscription, advanced::text::Wrapping, window},
     prelude::*,
     widget,
 };
@@ -102,6 +102,37 @@ impl<const MODE: u8> cosmic::Application for Panel<MODE> {
                 button.on_press(Message::ShowDesktop).into()
             };
         }
+        if MODE == NETWORK {
+            let applet = &self.core.applet;
+            let (padding, _) = applet.suggested_padding(true);
+            let label_width = 116.0;
+            let button_width = label_width + f32::from(padding) * 2.0;
+            let fits = applet
+                .suggested_bounds
+                .is_none_or(|bounds| bounds.width <= 0.0 || bounds.width >= button_width);
+            let name = tr("Network Speed", "Kecepatan Jaringan");
+            let content = if applet.is_horizontal() && fits {
+                applet
+                    .text_button(
+                        widget::text::caption(&self.label)
+                            .font(Font::MONOSPACE)
+                            .size(11)
+                            .width(label_width)
+                            .wrapping(Wrapping::None),
+                        Message::Open,
+                    )
+                    .width(button_width)
+                    .name(name)
+                    .description(self.detail.clone())
+            } else {
+                applet
+                    .icon_button("network-transmit-receive-symbolic")
+                    .name(name)
+                    .description(self.detail.clone())
+                    .on_press(Message::Open)
+            };
+            return applet.autosize_window(content).into();
+        }
         if self.core.applet.is_horizontal() {
             self.core
                 .applet
@@ -110,11 +141,7 @@ impl<const MODE: u8> cosmic::Application for Panel<MODE> {
         } else {
             self.core
                 .applet
-                .icon_button(if MODE == NETWORK {
-                    "network-transmit-receive-symbolic"
-                } else {
-                    "utilities-system-monitor-symbolic"
-                })
+                .icon_button("utilities-system-monitor-symbolic")
                 .on_press(Message::Open)
                 .into()
         }
@@ -215,29 +242,43 @@ impl<const MODE: u8> Panel<MODE> {
                 // Read the tiny config only while this applet is running.
                 let config = NetworkSettings::load();
                 let new = Sample::capture(&config.interface);
-                if let Some(sample) = &new {
-                    let rates = self
-                        .previous
-                        .as_ref()
-                        .and_then(|previous| sample.rate_since(previous));
-                    self.label = if let Some((down, up)) = rates {
-                        format!(
-                            "↓ {}   ↑ {}",
-                            network::format_rate(down, config.unit),
-                            network::format_rate(up, config.unit)
+                let rates = new
+                    .as_ref()
+                    .zip(self.previous.as_ref())
+                    .and_then(|(sample, previous)| sample.rate_since(previous));
+                let (down, up) = rates.map_or_else(
+                    || ("—".to_owned(), "—".to_owned()),
+                    |(down, up)| {
+                        (
+                            network::compact_rate(down, config.unit),
+                            network::compact_rate(up, config.unit),
                         )
-                    } else {
-                        "↓ —   ↑ —".into()
-                    };
-                    self.detail = format!("{}\n{}", sample.interface(), self.label);
+                    },
+                );
+                self.label = format!("↓{down:>7} ↑{up:>7}");
+                self.detail = if let Some(sample) = &new {
+                    let (down, up) = rates.map_or_else(
+                        || ("—".to_owned(), "—".to_owned()),
+                        |(down, up)| {
+                            (
+                                network::format_rate(down, config.unit),
+                                network::format_rate(up, config.unit),
+                            )
+                        },
+                    );
+                    format!(
+                        "{}\n{}  {down}\n{}  {up}",
+                        sample.interface(),
+                        tr("Download", "Unduh"),
+                        tr("Upload", "Unggah")
+                    )
                 } else {
-                    self.label = "↓ —   ↑ —".into();
-                    self.detail = tr(
+                    tr(
                         "No usable network interface",
                         "Tidak ada antarmuka jaringan yang dapat digunakan",
                     )
-                    .into();
-                }
+                    .into()
+                };
                 self.config = config;
                 self.previous = new;
             }

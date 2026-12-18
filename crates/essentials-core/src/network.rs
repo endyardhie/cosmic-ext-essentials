@@ -135,6 +135,36 @@ pub fn format_rate(bytes: f64, unit: Unit) -> String {
     format!("{rate:.1} {}", units[3])
 }
 
+/// Short, bounded labels for the panel. The popup retains the full units.
+pub fn compact_rate(bytes: f64, unit: Unit) -> String {
+    let (mut rate, base, units) = match unit {
+        Unit::Bytes => (
+            bytes,
+            1024.0,
+            ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"],
+        ),
+        Unit::Bits => (
+            bytes * 8.0,
+            1000.0,
+            ["b", "kb", "Mb", "Gb", "Tb", "Pb", "Eb"],
+        ),
+    };
+    if !rate.is_finite() || rate < 0.0 {
+        return "—".into();
+    }
+    for (level, name) in units.into_iter().enumerate() {
+        if rate.round() < base {
+            return if level > 0 && rate < 9.95 {
+                format!("{rate:.1}{name}")
+            } else {
+                format!("{rate:.0}{name}")
+            };
+        }
+        rate /= base;
+    }
+    "—".into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,6 +177,15 @@ mod tests {
         );
         assert_eq!(format_rate(125.0, Unit::Bits), "1.0 kbit/s");
         assert_eq!(format_rate(1024.0, Unit::Bytes), "1.0 KiB/s");
+    }
+
+    #[test]
+    fn panel_rates_fit_the_same_space_across_units() {
+        assert_eq!(compact_rate(0.0, Unit::Bytes), "0B");
+        assert_eq!(compact_rate(1023.75, Unit::Bytes), "1.0KiB");
+        assert_eq!(compact_rate(125.0, Unit::Bits), "1.0kb");
+        assert_eq!(compact_rate(1024.0 * 1023.0, Unit::Bytes), "1023KiB");
+        assert_eq!(compact_rate(f64::INFINITY, Unit::Bits), "—");
     }
 
     #[test]

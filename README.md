@@ -8,7 +8,7 @@
 
 Show the desktop, see your network speed, find your system settings, and keep a backup of your panel layout.
 
-[⬇ Download v0.1.0](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.0) · [Explore the features](#what-you-can-do) · [Check compatibility](docs/COMPATIBILITY.md)
+[⬇ Download v0.1.1](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.1) · [Explore the features](#what-you-can-do) · [Check compatibility](docs/COMPATIBILITY.md)
 
 </div>
 
@@ -35,15 +35,15 @@ The app supports English and Bahasa Indonesia.
 ## Get started
 
 1. Use a COSMIC Wayland session. The local AMD64 build was tested on Pop!_OS 26.04.
-2. Download the AMD64 DEB and `SHA256SUMS` from [Release v0.1.0](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.0). Both files go in the same folder. You can verify the download with `sha256sum -c SHA256SUMS`.
-3. Open a terminal in the folder containing the package and install it with APT. For version 0.1.0 on AMD64, run the following.
+2. Download the AMD64 DEB and `SHA256SUMS` from [Release v0.1.1](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.1). Both files go in the same folder. You can verify the download with `sha256sum -c SHA256SUMS`.
+3. Open a terminal in the folder containing the package and install it with APT. For version 0.1.1 on AMD64, run the following.
 
    ```sh
-   sudo apt install ./cosmic-ext-essentials_0.1.0_amd64.deb
+   sudo apt install ./cosmic-ext-essentials_0.1.1_amd64.deb
    ```
 
 4. Open **COSMIC Essentials** from Applications.
-5. Go to **Applets** and choose **Enable on panel** beside an Essentials applet, then review and apply the change. You can also add the applets through **COSMIC Settings → Desktop → Panel → Applets**.
+5. Go to **Applets** and switch on the Essentials applet you want, then review and apply the change. You can also add the applets through **COSMIC Settings → Desktop → Panel → Applets**.
 
 For a keyboard shortcut, open the **Desktop** page and follow its link to
 COSMIC Keyboard Settings. Use `cosmic-ext-essentials --show-desktop` as the
@@ -76,7 +76,7 @@ sudo apt remove cosmic-ext-essentials
 
 ## Compatibility and support
 
-Version 0.1.0 ships an AMD64 package tested on Pop!_OS 26.04. Hardware controls
+Version 0.1.1 ships an AMD64 package tested on Pop!_OS 26.04. Hardware controls
 appear when the system provides the required interfaces. The ARM64 build is
 configured in CI, and ARM64 desktop use still needs runtime testing. The [compatibility matrix](docs/COMPATIBILITY.md)
 lists the supported features, test results, and current limits.
