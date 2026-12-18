@@ -1,99 +1,119 @@
+<div align="center">
+
+<img src="resources/icons/io.github.endyardhie.CosmicEssentials.svg" alt="COSMIC Essentials logo" width="112">
+
 # COSMIC Essentials
 
-![COSMIC Essentials logo](resources/icons/io.github.endyardhie.CosmicEssentials.svg)
+**Everyday desktop tools for COSMIC**
 
-A native Rust settings application and panel applets for COSMIC Desktop, developed
-by Endy Ardhie. COSMIC Essentials is an independent community project.
+Show the desktop, see your network speed, find your system settings, and keep a backup of your panel layout.
 
-## Features
+[Explore the features](#what-you-can-do) · [Get started](#get-started) · [Check compatibility](docs/COMPATIBILITY.md)
 
-- Show Desktop minimizes windows on the active workspace and restores the ones it
-  minimized. The panel applet and keyboard shortcut use the same session state.
-- Create and edit Desktop shortcuts for installed apps, files, folders and web
-  addresses. App discovery uses XDG desktop entries and Flatpak exports.
-- Use Network Speed and System Monitor as independent COSMIC panel applets.
-- Preview panel layouts and enable bundled applets while preserving existing
-  settings. Open native COSMIC settings directly from Essentials.
-- See battery health, brightness controls and available system and hardware readings.
-- Export managed configuration, preview imports and restore earlier settings.
-- Check GitHub Releases and download the Debian package after SHA-256 verification.
+</div>
 
-English and Bahasa Indonesia follow the session locale. See the
-[compatibility matrix](docs/COMPATIBILITY.md) for supported interfaces and test
-coverage.
+![The COSMIC Essentials overview showing system information and available tools](docs/screenshots/overview.png)
 
-![Overview running in COSMIC](docs/screenshots/overview.png)
+COSMIC Essentials is an independent community app by Endy Ardhie. It uses the
+same native COSMIC interface as the desktop and follows your light or dark theme.
+The app supports English and Bahasa Indonesia.
 
-[Panel & Dock](docs/screenshots/panel.png) · [Hardware in Bahasa Indonesia](docs/screenshots/hardware-id.png)
+## What you can do
 
-## Install
+| Feature | What it does |
+| --- | --- |
+| **Show Desktop** | Clear the current workspace with one click. Click again to restore the windows Essentials minimized. |
+| **Network Speed** | See live download and upload speeds in your panel. Pick an interface or let Essentials choose. |
+| **System Monitor** | Keep CPU and memory use visible from the panel. |
+| **Desktop shortcuts** | Create shortcuts to apps, folders, files, and websites. |
+| **Panel layouts** | Preview a classic bottom panel, a minimal layout, or a panel and dock before applying changes. |
+| **Hardware at a glance** | Check battery health, temperatures, and available brightness controls. |
+| **Backup and restore** | Preview imports and undo changes to the Essentials, panel, and battery settings covered by backups. |
 
-From the directory containing the package, install the build for your architecture.
+[View Panel & Dock](docs/screenshots/panel.png)
 
-```sh
-sudo apt install ./cosmic-ext-essentials_0.1.0_amd64.deb
-```
+## Get started
 
-Open **COSMIC Essentials** from Applications. Add applets from **Applets** in
-Essentials, or from **COSMIC Settings → Desktop → Panel → Applets**. A custom shortcut
-can run the same action as the Show Desktop applet.
+1. Use a COSMIC Wayland session. The local AMD64 build was tested on Pop!_OS 26.04.
+2. When a package is available, download the build for your architecture from [Releases](https://github.com/endyardhie/cosmic-ext-essentials/releases). You can also build a DEB from this repository.
+3. Open a terminal in the folder containing the package and install it with APT. For version 0.1.0 on AMD64, run the following.
 
-```sh
-cosmic-ext-essentials --show-desktop
-```
+   ```sh
+   sudo apt install ./cosmic-ext-essentials_0.1.0_amd64.deb
+   ```
 
-Review changes before applying a preset, importing a backup or changing automatic
-login. Automatic login needs the installed policy and administrator authentication.
-[Greeter recovery instructions](docs/RECOVERY.md)
+4. Open **COSMIC Essentials** from Applications.
+5. Go to **Applets** and choose **Enable on panel** beside an Essentials applet, then review and apply the change. You can also add the applets through **COSMIC Settings → Desktop → Panel → Applets**.
 
-## Updates
+For a keyboard shortcut, open the **Desktop** page and follow its link to
+COSMIC Keyboard Settings. Use `cosmic-ext-essentials --show-desktop` as the
+custom command. Choose a key combination that is free on your system.
 
-Use **Check now** or enable **Automatic checks**. Automatic checks run on launch and
-once a day while Essentials is open. **Enable schedule** runs a daily one-shot
-check through the user systemd timer, including when the window is closed. The
-timer is optional. There is also a command for a one-shot check.
+## Using Essentials alongside other extensions
 
-```sh
-cosmic-ext-essentials --check-updates
-```
+Existing extensions such as Minimon and COSMIC Night Light can stay installed.
+Essentials registers its own applets, and you choose which ones appear on the panel.
 
-Install a verified download using `sudo apt install ./<package-file>.deb` from its
-directory. A future signed APT source can use the usual APT update mechanism.
+- **Monitoring.** If Minimon already gives you the readings you want, keep using it. Choose one monitor or one network-speed indicator per panel to avoid duplicate readings.
+- **Show Desktop.** Assign a shortcut to one Show Desktop action at a time. Each implementation tracks the windows it minimized separately.
+- **Night Light.** Essentials opens a supported Night Light settings page when one is available. Your existing Night Light provider continues to handle the display.
+- **Layout presets.** Preview the changes first. Presets retain existing applet lists. A preset that hides the dock also hides the applets in that dock until you show it again.
 
-## Uninstall
+## Updates and removal
 
-Remove bundled applets through COSMIC Settings before uninstalling to remove their
-references from the panel. Use the System page or the recovery guide to revert
-an automatic-login change if desired. Disable any update schedule in the Updates
-page before removing the package. APT removal preserves your user settings,
-shortcuts and backups.
+Open **Updates → Check now** to see whether a stable release is available. You
+can opt into checks while the app is open, or enable the optional daily schedule.
+Essentials verifies the checksum before saving a downloaded package. Install the
+downloaded DEB with APT.
+
+Before removing the package, remove its applets through COSMIC Settings and
+disable the daily schedule if you enabled it. APT preserves your user settings,
+shortcuts, and backups.
 
 ```sh
 sudo apt remove cosmic-ext-essentials
 ```
 
-## Build and test
+## Compatibility and support
 
-Install Rust through rustup and use a native COSMIC Wayland session for GUI and
-applet testing. On Ubuntu or Pop!_OS, install the build dependencies.
+Version 0.1.0 is an early release. Hardware controls appear when the system
+provides the required interfaces. The ARM64 build is configured in CI, and
+ARM64 desktop use still needs runtime testing. The [compatibility matrix](docs/COMPATIBILITY.md)
+lists the supported features, test results, and current limits.
+
+Automatic login is optional and requires administrator authentication. It
+allows someone with physical access to enter the selected account at startup.
+See the [recovery guide](docs/RECOVERY.md) before enabling it.
+
+For an issue report, include your distribution, COSMIC version, the affected
+feature, and the steps to reproduce it. The **Overview** page shows the version
+and architecture details.
+
+## Build from source
+
+<details>
+<summary>Build and test the Debian package</summary>
+
+On Ubuntu or Pop!_OS, install Rust through rustup and install the development tools.
 
 ```sh
 sudo apt install build-essential pkg-config libwayland-dev libxkbcommon-dev \
   libxkbcommon-x11-dev libudev-dev libegl-dev libgbm-dev libdrm-dev \
   dpkg-dev desktop-file-utils fakeroot python3
-cargo fmt --all -- --check
-cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --workspace --release
 scripts/package-deb.sh
 scripts/test-deb.sh dist/*.deb
 ```
 
-GitHub Actions uses native AMD64 and ARM64 runners to build packages. The draft
-release workflow requires an existing version tag and a manual run.
+The package and its checksum appear in `dist/`. CI builds AMD64 and ARM64
+packages. Draft releases use a manually started workflow and an existing version tag.
+
+</details>
 
 ## License
 
-Project source is GPL-3.0-or-later. Packaged binaries include components available
-under GPL-3.0-only and are distributed under GPL version 3. The Debian package
-contains dependency notices. [License](LICENSE) · [Upstream notes](docs/COMPATIBILITY.md)
+COSMIC Essentials is an independent community project. COSMIC is a trademark of
+System76, Inc. The project's source is [GPL-3.0-or-later](LICENSE). Packaged
+binaries include components distributed under GPL version 3, and dependency
+notices are included with the package.

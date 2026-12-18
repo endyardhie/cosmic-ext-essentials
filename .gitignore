@@ -1,3 +1,6 @@
 /.build/
 /target/
 /dist/
+
+# Localized demonstration kept for local reference
+/docs/screenshots/hardware-id.png
