@@ -8,7 +8,7 @@
 
 Show the desktop, see your network speed, find your system settings, and keep a backup of your panel layout.
 
-[Explore the features](#what-you-can-do) · [Get started](#get-started) · [Check compatibility](docs/COMPATIBILITY.md)
+[⬇ Download v0.1.0](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.0) · [Explore the features](#what-you-can-do) · [Check compatibility](docs/COMPATIBILITY.md)
 
 </div>
 
@@ -22,20 +22,20 @@ The app supports English and Bahasa Indonesia.
 
 | Feature | What it does |
 | --- | --- |
-| **Show Desktop** | Clear the current workspace with one click. Click again to restore the windows Essentials minimized. |
-| **Network Speed** | See live download and upload speeds in your panel. Pick an interface or let Essentials choose. |
-| **System Monitor** | Keep CPU and memory use visible from the panel. |
-| **Desktop shortcuts** | Create shortcuts to apps, folders, files, and websites. |
-| **Panel layouts** | Preview a classic bottom panel, a minimal layout, or a panel and dock before applying changes. |
-| **Hardware at a glance** | Check battery health, temperatures, and available brightness controls. |
-| **Backup and restore** | Preview imports and undo changes to the Essentials, panel, and battery settings covered by backups. |
+| 🖥️ **Show Desktop** | Clear the current workspace with one click. Click again to restore the windows Essentials minimized. |
+| ↕️ **Network Speed** | See live download and upload speeds in your panel. Pick an interface or let Essentials choose. |
+| 📊 **System Monitor** | Keep CPU and memory use visible from the panel. |
+| 🔗 **Desktop shortcuts** | Create shortcuts to apps, folders, files, and websites. |
+| ▤ **Panel layouts** | Preview a classic bottom panel, a minimal layout, or a panel and dock before applying changes. |
+| 🔋 **Hardware at a glance** | Check battery health, temperatures, and available brightness controls. |
+| 📦 **Backup and restore** | Preview imports and undo changes to the Essentials, panel, and battery settings covered by backups. |
 
 [View Panel & Dock](docs/screenshots/panel.png)
 
 ## Get started
 
 1. Use a COSMIC Wayland session. The local AMD64 build was tested on Pop!_OS 26.04.
-2. When a package is available, download the build for your architecture from [Releases](https://github.com/endyardhie/cosmic-ext-essentials/releases). You can also build a DEB from this repository.
+2. Download the AMD64 DEB and `SHA256SUMS` from [Release v0.1.0](https://github.com/endyardhie/cosmic-ext-essentials/releases/tag/v0.1.0). Both files go in the same folder. You can verify the download with `sha256sum -c SHA256SUMS`.
 3. Open a terminal in the folder containing the package and install it with APT. For version 0.1.0 on AMD64, run the following.
 
    ```sh
@@ -76,9 +76,9 @@ sudo apt remove cosmic-ext-essentials
 
 ## Compatibility and support
 
-Version 0.1.0 is an early release. Hardware controls appear when the system
-provides the required interfaces. The ARM64 build is configured in CI, and
-ARM64 desktop use still needs runtime testing. The [compatibility matrix](docs/COMPATIBILITY.md)
+Version 0.1.0 ships an AMD64 package tested on Pop!_OS 26.04. Hardware controls
+appear when the system provides the required interfaces. The ARM64 build is
+configured in CI, and ARM64 desktop use still needs runtime testing. The [compatibility matrix](docs/COMPATIBILITY.md)
 lists the supported features, test results, and current limits.
 
 Automatic login is optional and requires administrator authentication. It
